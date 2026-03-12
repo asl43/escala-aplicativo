@@ -1,0 +1,3 @@
+PLACEHOLDER: Este arquivo deve ser substituído por um ícone PNG de 192x192 pixels
+Você pode usar o icon-192.svg gerado e converter em: https://cloudconvert.com/svg-to-png
+Ou criar seu próprio ícone com o logo/símbolo do sistema

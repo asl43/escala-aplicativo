@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Sistema de Escala de Serviço</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#3b82f6">
+<meta name="description" content="Sistema de Gestão de Escalas de Serviço">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg-gradient-start: #0f172a;
+    --bg-gradient-end: #1e293b;
+    --card-bg: #ffffff;
+    --text-color: #1e293b;
+    --header-bg: #3b82f6;
+    --header-text: #fff;
+    --border-color: #e2e8f0;
+    --info-box-bg: #f0f9ff;
+    --accent-color: #8b5cf6;
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --danger-color: #ef4444;
+}
+body.dark-mode {
+    --bg-gradient-start: #020617;
+    --bg-gradient-end: #0f172a;
+    --card-bg: #1e293b;
+    --text-color: #e2e8f0;
+    --header-bg: #3b82f6;
+    --header-text: #fff;
+    --border-color: #334155;
+    --info-box-bg: #1e3a5f;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body{
+    font-family: 'Outfit', sans-serif;
+    background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+    color: var(--text-color);
+    transition: all 0.3s ease;
+    min-height:100vh;
+    line-height: 1.6;
+    -webkit-tap-highlight-color: transparent;
+}
+.container{
+    max-width:1600px; 
+    margin:auto; 
+    padding:20px 15px;
+}
+.header-controls{
+    display:flex; 
+    justify-content:space-between; 
+    align-items:center; 
+    margin-bottom:30px; 
+    flex-wrap:wrap; 
+    gap:15px;
+    padding: 20px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+h1{
+    color:#fff; 
+    margin:0;
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+.install-prompt {
+    background: var(--success-color);
+    color: white;
+    padding: 15px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 15px rgba(16,185,129,0.3);
+}
+.install-prompt button {
+    background: white;
+    color: var(--success-color);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+}
+.sheets-link{
+    background: var(--card-bg);
+    padding:10px 20px;
+    border-radius:30px;
+    text-decoration:none;
+    color: var(--text-color);
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    font-size: 14px;
+}
+.sheets-link:hover{
+    transform: translateY(-3px); 
+    box-shadow: 0 6px 25px rgba(0,0,0,0.2);
+}
+.sync-badge{
+    background: var(--card-bg); 
+    padding:10px 20px; 
+    border-radius:30px; 
+    font-size:13px; 
+    display:flex; 
+    align-items:center; 
+    gap:8px; 
+    font-weight:600;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.sync-indicator{
+    width:10px; 
+    height:10px; 
+    border-radius:50%; 
+    background:#10b981; 
+    animation: pulse 2s infinite;
+    box-shadow: 0 0 10px currentColor;
+}
+.sync-indicator.syncing{background:#3b82f6;}
+.sync-indicator.error{background:#ef4444;}
+@keyframes pulse { 
+    0%, 100% { opacity: 1; transform: scale(1); } 
+    50% { opacity: 0.6; transform: scale(1.2); } 
+}
+.theme-toggle{
+    background: var(--card-bg); 
+    border:none; 
+    padding:10px 20px; 
+    border-radius:30px; 
+    cursor:pointer; 
+    color: var(--text-color); 
+    font-weight:600;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+}
+.theme-toggle:hover{
+    transform: translateY(-3px);
+    box-shadow: 0 6px 25px rgba(0,0,0,0.2);
+}
+.card{
+    background: var(--card-bg); 
+    border-radius:20px; 
+    padding:25px; 
+    margin-bottom:25px; 
+    box-shadow:0 10px 40px rgba(0,0,0,.15);
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+}
+.card:hover{
+    transform: translateY(-2px);
+    box-shadow:0 15px 50px rgba(0,0,0,.2);
+}
+.card h2{
+    margin-top:0; 
+    color: var(--header-bg);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    letter-spacing: -0.5px;
+}
+body.dark-mode .card h2{color: #60a5fa;}
+.filtros-avancados{
+    background: var(--info-box-bg); 
+    padding:20px; 
+    border-radius:16px; 
+    margin-bottom:20px;
+    border: 1px solid var(--border-color);
+}
+.filtro-grid{
+    display:grid; 
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); 
+    gap:12px; 
+    margin-bottom:15px;
+}
+.filtro-actions{
+    display:flex; 
+    gap:10px; 
+    flex-wrap:wrap;
+    align-items: center;
+}
+.btn-filtro{
+    padding:12px 20px; 
+    border-radius:12px; 
+    border:none; 
+    cursor:pointer; 
+    background: var(--header-bg); 
+    color: var(--header-text); 
+    font-weight:600; 
+    transition: all 0.2s;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    touch-action: manipulation;
+}
+.btn-filtro:hover, .btn-filtro:active{
+    opacity:0.9; 
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.btn-limpar{background:#f59e0b;}
+.widgets-container{
+    display:grid; 
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); 
+    gap:20px; 
+    margin-bottom:25px;
+}
+.widget{
+    background: var(--card-bg); 
+    border-radius:16px; 
+    padding:20px; 
+    box-shadow:0 10px 40px rgba(0,0,0,.15);
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+}
+.widget:hover{
+    transform: translateY(-3px);
+    box-shadow:0 15px 50px rgba(0,0,0,.2);
+}
+.widget h3{
+    margin:0 0 15px 0; 
+    color: var(--header-bg); 
+    font-size:16px; 
+    border-bottom:2px solid var(--border-color); 
+    padding-bottom:10px;
+    font-weight: 700;
+}
+body.dark-mode .widget h3{color:#60a5fa;}
+.mini-calendario{
+    display:grid; 
+    grid-template-columns:repeat(7,1fr); 
+    gap:3px;
+}
+.mini-dia{
+    padding:8px 4px; 
+    text-align:center; 
+    font-size:11px; 
+    border-radius:6px; 
+    min-height:30px; 
+    display:flex; 
+    align-items:center; 
+    justify-content:center;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+.mini-dia:hover:not(.mini-header){
+    transform: scale(1.1);
+    z-index: 10;
+}
+.mini-header{
+    font-weight:700; 
+    background: var(--header-bg); 
+    color: var(--header-text);
+}
+.mini-dia.tem-servico{
+    background: var(--success-color); 
+    color: white; 
+    font-weight:700;
+}
+.mini-dia.tem-extra{
+    background: var(--accent-color); 
+    color: white;
+}
+.mini-dia.tem-falta{
+    background: var(--warning-color); 
+    color: white;
+}
+.mini-dia.tem-ferias{
+    background: var(--danger-color); 
+    color: white;
+}
+.stat-item{
+    display:flex; 
+    justify-content:space-between; 
+    padding:12px 0; 
+    border-bottom:1px solid var(--border-color);
+    font-size: 14px;
+}
+.stat-item:last-child{border-bottom:none;}
+.stat-label{font-weight:600;}
+.stat-value{
+    font-weight:800; 
+    font-size:18px;
+    color: var(--header-bg);
+}
+body.dark-mode .stat-value{color:#60a5fa;}
+.info-box{
+    background: var(--info-box-bg); 
+    padding:20px; 
+    border-radius:12px; 
+    margin-bottom:20px;
+    border-left:4px solid var(--header-bg);
+}
+.info-box h4{
+    margin:0 0 10px 0; 
+    color: var(--header-bg);
+    font-size: 14px;
+}
+body.dark-mode .info-box h4{color:#60a5fa;}
+.info-box p{
+    margin:5px 0; 
+    font-size:14px; 
+    color: var(--text-color);
+}
+.calendario-mensal{
+    display:grid; 
+    grid-template-columns:repeat(7, 1fr); 
+    gap:8px;
+    margin-top:20px;
+}
+.dia-card{
+    background: var(--card-bg); 
+    border: 1px solid var(--border-color); 
+    border-radius:12px; 
+    padding:12px 8px; 
+    min-height:100px; 
+    cursor:pointer; 
+    transition: all 0.3s;
+    position: relative;
+    touch-action: manipulation;
+}
+.dia-card:hover{
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    transform: translateY(-5px);
+}
+.dia-card.outro-mes{
+    opacity:0.3;
+}
+.dia-card.hoje{
+    border: 3px solid var(--header-bg);
+    box-shadow: 0 0 20px rgba(59,130,246,0.4);
+}
+.dia-numero{
+    font-weight:700; 
+    font-size:16px; 
+    margin-bottom:8px;
+    color: var(--text-color);
+}
+.servico-badge{
+    background: var(--success-color); 
+    color:white; 
+    padding:4px 8px; 
+    border-radius:8px; 
+    font-size:11px; 
+    margin:3px 0; 
+    font-weight:600;
+    display: block;
+}
+.servico-badge.extra{background: var(--accent-color);}
+.servico-badge.falta{background: var(--warning-color);}
+.servico-badge.ferias{background: var(--danger-color);}
+.dia-header{
+    background: var(--header-bg); 
+    color: var(--header-text); 
+    text-align:center; 
+    padding:12px; 
+    font-weight:700; 
+    border-radius:12px;
+    font-size: 13px;
+}
+.navegacao-mes{
+    display:flex; 
+    justify-content:space-between; 
+    align-items:center; 
+    margin-bottom:20px;
+}
+.navegacao-mes button{
+    background: var(--header-bg); 
+    color: var(--header-text); 
+    border:none; 
+    padding:12px 24px; 
+    border-radius:12px; 
+    cursor:pointer; 
+    font-weight:600; 
+    transition: all 0.3s;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    touch-action: manipulation;
+}
+.navegacao-mes button:hover, .navegacao-mes button:active{
+    background: #2563eb;
+    transform: scale(1.05);
+}
+.mes-ano{
+    font-size:1.3rem; 
+    font-weight:700;
+    color: var(--text-color);
+}
+input, select, textarea{
+    width:100%; 
+    padding:12px; 
+    border:1px solid var(--border-color); 
+    border-radius:10px; 
+    margin:8px 0; 
+    font-family: 'Outfit', sans-serif;
+    background: var(--card-bg);
+    color: var(--text-color);
+    font-size: 14px;
+    transition: all 0.3s;
+}
+input:focus, select:focus, textarea:focus{
+    outline:none; 
+    border-color: var(--header-bg);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+}
+label{
+    font-weight:600; 
+    margin-top:12px; 
+    display:block;
+    font-size: 14px;
+    color: var(--text-color);
+}
+.btn-submit{
+    background: var(--header-bg); 
+    color: var(--header-text); 
+    padding:14px 28px; 
+    border:none; 
+    border-radius:12px; 
+    cursor:pointer; 
+    font-weight:700; 
+    margin-top:15px; 
+    transition: all 0.3s;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    width: 100%;
+    touch-action: manipulation;
+}
+.btn-submit:hover, .btn-submit:active{
+    background: #2563eb;
+    transform: scale(1.02);
+}
+table{
+    width:100%; 
+    border-collapse:collapse; 
+    margin-top:15px;
+    font-size: 14px;
+}
+th, td{
+    padding:12px; 
+    text-align:left; 
+    border-bottom:1px solid var(--border-color);
+}
+th{
+    background: var(--header-bg); 
+    color: var(--header-text); 
+    font-weight:700;
+    position: sticky;
+    top: 0;
+}
+.btn-edit, .btn-del{
+    padding:8px 16px; 
+    margin:0 4px; 
+    border:none; 
+    border-radius:8px; 
+    cursor:pointer; 
+    font-weight:600; 
+    transition: all 0.2s;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    touch-action: manipulation;
+}
+.btn-edit{
+    background: var(--header-bg); 
+    color: var(--header-text);
+}
+.btn-del{
+    background: var(--danger-color); 
+    color:white;
+}
+.btn-edit:hover, .btn-del:hover{
+    transform: scale(1.05);
+}
+.oculto{display:none;}
+.view-toggle{
+    display:flex; 
+    gap:10px; 
+    margin-bottom:20px;
+}
+.view-btn{
+    padding:10px 20px; 
+    border-radius:12px; 
+    border:1px solid var(--border-color); 
+    background: var(--card-bg); 
+    cursor:pointer; 
+    font-weight:600; 
+    transition: all 0.3s;
+    font-family: 'Outfit', sans-serif;
+    color: var(--text-color);
+    font-size: 14px;
+    touch-action: manipulation;
+}
+.view-btn.active{
+    background: var(--header-bg); 
+    color: var(--header-text); 
+    border-color: var(--header-bg);
+}
+.semana-grid{
+    display:grid; 
+    grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); 
+    gap:15px;
+}
+.dia-semana-card{
+    background: var(--card-bg); 
+    border:1px solid var(--border-color); 
+    border-radius:12px; 
+    padding:15px; 
+    min-height:120px;
+}
+.dia-semana-card h5{
+    margin:0 0 12px 0; 
+    color: var(--header-bg); 
+    font-size:14px;
+    border-bottom:2px solid var(--border-color);
+    padding-bottom:8px;
+}
+.servico-item{
+    padding:8px; 
+    margin:6px 0; 
+    border-radius:8px; 
+    font-size:12px; 
+    font-weight:600;
+}
+.servico-item.servico-normal{
+    background: var(--success-color); 
+    color:white;
+}
+.servico-item.servico-extra{
+    background: var(--accent-color); 
+    color:white;
+}
+.servico-item.servico-falta{
+    background: var(--warning-color); 
+    color:white;
+}
+.servico-item.servico-ferias{
+    background: var(--danger-color); 
+    color:white;
+}
+.periodo-busca{
+    display:grid; 
+    grid-template-columns:1fr 1fr auto; 
+    gap:10px; 
+    margin-bottom:20px;
+    align-items:end;
+}
+@media (max-width: 768px){
+    h1{font-size:1.5rem;}
+    .header-controls{padding:15px;}
+    .card{padding:20px;}
+    .calendario-mensal{gap:5px;}
+    .dia-card{padding:8px 4px; min-height:80px;}
+    .dia-numero{font-size:14px;}
+    .servico-badge{font-size:10px; padding:3px 6px;}
+    .filtro-grid{grid-template-columns:1fr;}
+    .periodo-busca{grid-template-columns:1fr;}
+    .widgets-container{grid-template-columns:1fr;}
+    table{font-size:12px;}
+    th, td{padding:8px;}
+}
+
+/* PWA Specific Styles */
+.pwa-status {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--card-bg);
+    padding: 15px 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    display: none;
+    z-index: 1000;
+    font-size: 14px;
+    font-weight: 600;
+}
+.pwa-status.show {
+    display: block;
+    animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+    from { transform: translateX(400px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+</style>
+</head>
+<body>
+<div id="installPrompt" class="install-prompt">
+    <span>📱 Instale este app para acesso rápido!</span>
+    <button onclick="instalarApp()">Instalar</button>
+    <button onclick="document.getElementById('installPrompt').style.display='none'" style="background:transparent;color:white;">Depois</button>
+</div>
+
+<div class="pwa-status" id="pwaStatus"></div>
+
+<div class="container">
+<div class="header-controls">
+    <h1>📋 Sistema de Escala</h1>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+        <a href="YOUR_GOOGLE_SHEETS_URL" target="_blank" class="sheets-link">
+            📊 Google Sheets
+        </a>
+        <div class="sync-badge">
+            <div class="sync-indicator" id="syncIndicator"></div>
+            <span id="syncStatus">Pronto</span>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()">🌓 Tema</button>
+    </div>
+</div>
+
+<div class="widgets-container">
+    <div class="widget">
+        <h3>📊 Estatísticas</h3>
+        <div class="stat-item">
+            <span class="stat-label">Plantões Normais:</span>
+            <span class="stat-value" id="statNormais">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Extras:</span>
+            <span class="stat-value" id="statExtras">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Faltas:</span>
+            <span class="stat-value" id="statFaltas">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Dispensa Médica:</span>
+            <span class="stat-value" id="statDispensa">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Férias:</span>
+            <span class="stat-value" id="statFerias">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Avulsos:</span>
+            <span class="stat-value" id="statAvulso">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Folgas:</span>
+            <span class="stat-value" id="statFolgas">0</span>
+        </div>
+        <div class="stat-item" style="border-top:2px solid var(--header-bg);margin-top:8px;padding-top:12px;">
+            <span class="stat-label">Total Trabalhados:</span>
+            <span class="stat-value" id="statTotal">0</span>
+        </div>
+    </div>
+
+    <div class="widget">
+        <h3>📅 Mini Calendário</h3>
+        <div class="mini-calendario" id="miniCalendario"></div>
+    </div>
+
+    <div class="widget">
+        <h3>🔔 Próximos Serviços</h3>
+        <div id="proximosServicos" style="font-size:13px;"></div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>📅 Calendário de Escalas</h2>
+    <div class="periodo-busca">
+        <div>
+            <label>Data Início:</label>
+            <input type="date" id="dataInicioBusca">
+        </div>
+        <div>
+            <label>Data Fim:</label>
+            <input type="date" id="dataFimBusca">
+        </div>
+        <div style="display:flex;gap:8px;align-items:end;">
+            <button class="btn-filtro" onclick="buscarPeriodo()">🔍 Buscar</button>
+            <button class="btn-filtro btn-limpar" onclick="voltarHoje()">📍 Hoje</button>
+        </div>
+    </div>
+
+    <div class="view-toggle">
+        <button class="view-btn active" id="btnMensal" onclick="mudarVisualizacao('mensal')">📅 Mensal</button>
+        <button class="view-btn" id="btnSemanal" onclick="mudarVisualizacao('semanal')">📆 Semanal</button>
+    </div>
+
+    <div id="viewMensal">
+        <div class="navegacao-mes">
+            <button onclick="navegarMes(-1)">← Anterior</button>
+            <span class="mes-ano" id="mesAno"></span>
+            <button onclick="navegarMes(1)">Próximo →</button>
+        </div>
+        <div class="calendario-mensal" id="calendarioMensal"></div>
+    </div>
+
+    <div id="viewSemanal" class="oculto">
+        <div class="navegacao-mes">
+            <button onclick="navegarSemana(-1)">← Semana Anterior</button>
+            <button onclick="navegarSemana(1)">Próxima Semana →</button>
+        </div>
+        <div class="semana-grid" id="semanaGrid"></div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>📝 Cadastrar Escala em Lote (Plantonista)</h2>
+    <form id="formPlantonista">
+        <label>Nome Completo:</label>
+        <input type="text" id="nomePlantonista" required>
+        
+        <label>Função:</label>
+        <select id="funcaoPlantonista" required>
+            <option value="">Selecione...</option>
+            <option value="Médico">Médico</option>
+            <option value="Enfermeiro">Enfermeiro</option>
+            <option value="Técnico">Técnico</option>
+        </select>
+
+        <label>Tipo de Serviço:</label>
+        <select id="tipoServicoPlantonista" required>
+            <option value="normal">🟢 Normal</option>
+            <option value="extra">🔵 Extra</option>
+            <option value="falta">🟠 Falta</option>
+            <option value="ferias">🟣 Férias</option>
+        </select>
+
+        <label>Turno:</label>
+        <select id="turnoPlantonista">
+            <option value="Diurno">☀️ Diurno</option>
+            <option value="Noturno">🌙 Noturno</option>
+            <option value="24h">🕐 24h</option>
+        </select>
+
+        <label>Datas (separadas por vírgula, ex: 2026-02-15, 2026-02-20):</label>
+        <textarea id="datasPlantonista" rows="4" placeholder="2026-02-15, 2026-02-20, 2026-02-25" required></textarea>
+
+        <label>Observações:</label>
+        <textarea id="observacoesPlantonista" rows="2"></textarea>
+
+        <button type="submit" class="btn-submit">💾 Salvar Escala em Lote</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>➕ Cadastrar Escala Avulsa</h2>
+    <div class="filtros-avancados">
+        <div class="filtro-grid">
+            <div>
+                <label>Filtrar por Nome:</label>
+                <input type="text" id="filtroNomeAvulso" onchange="aplicarFiltros()">
+            </div>
+            <div>
+                <label>Filtrar por Função:</label>
+                <select id="filtroFuncaoAvulso" onchange="aplicarFiltros()">
+                    <option value="">Todas</option>
+                    <option value="Médico">Médico</option>
+                    <option value="Enfermeiro">Enfermeiro</option>
+                    <option value="Técnico">Técnico</option>
+                </select>
+            </div>
+            <div>
+                <label>Filtrar por Tipo:</label>
+                <select id="filtroTipoAvulso" onchange="aplicarFiltros()">
+                    <option value="">Todos</option>
+                    <option value="normal">Normal</option>
+                    <option value="extra">Extra</option>
+                    <option value="falta">Falta</option>
+                    <option value="ferias">Férias</option>
+                </select>
+            </div>
+        </div>
+        <div class="filtro-actions">
+            <button class="btn-filtro btn-limpar" onclick="limparFiltros()">🔄 Limpar Filtros</button>
+            <button class="btn-filtro" onclick="exportarPDF()">📄 Exportar PDF</button>
+        </div>
+    </div>
+
+    <form id="formEscala">
+        <label>Nome:</label>
+        <input type="text" id="nome" required>
+        
+        <label>Função:</label>
+        <select id="funcao" required>
+            <option value="">Selecione...</option>
+            <option value="Médico">Médico</option>
+            <option value="Enfermeiro">Enfermeiro</option>
+            <option value="Técnico">Técnico</option>
+        </select>
+
+        <label>Data:</label>
+        <input type="date" id="data" required>
+
+        <label>Turno:</label>
+        <select id="turno">
+            <option value="Diurno">☀️ Diurno</option>
+            <option value="Noturno">🌙 Noturno</option>
+            <option value="24h">🕐 24h</option>
+        </select>
+
+        <label>Tipo:</label>
+        <select id="tipoServicoAvulso">
+            <option value="normal">🟢 Normal</option>
+            <option value="extra">🔵 Extra</option>
+            <option value="falta">🟠 Falta</option>
+            <option value="ferias">🟣 Férias</option>
+        </select>
+
+        <label>Motivo:</label>
+        <input type="text" id="motivoAvulso">
+
+        <button type="submit" class="btn-submit">➕ Adicionar Escala</button>
+    </form>
+
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Função</th>
+                    <th>Data</th>
+                    <th>Turno</th>
+                    <th>Tipo</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="listaEscala"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <h2>📋 Escalas Plantonistas</h2>
+    <div class="filtros-avancados">
+        <div class="filtro-grid">
+            <div>
+                <label>Filtrar por Nome:</label>
+                <input type="text" id="filtroNomePlantonista" onchange="aplicarFiltros()">
+            </div>
+            <div>
+                <label>Filtrar por Função:</label>
+                <select id="filtroFuncaoPlantonista" onchange="aplicarFiltros()">
+                    <option value="">Todas</option>
+                    <option value="Médico">Médico</option>
+                    <option value="Enfermeiro">Enfermeiro</option>
+                    <option value="Técnico">Técnico</option>
+                </select>
+            </div>
+            <div>
+                <label>Filtrar por Tipo:</label>
+                <select id="filtroTipoPlantonista" onchange="aplicarFiltros()">
+                    <option value="">Todos</option>
+                    <option value="normal">Normal</option>
+                    <option value="extra">Extra</option>
+                    <option value="falta">Falta</option>
+                    <option value="ferias">Férias</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Função</th>
+                    <th>Tipo</th>
+                    <th>Turno</th>
+                    <th>Qtd Datas</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="listaPlantonistas"></tbody>
+        </table>
+    </div>
+</div>
+
+</div>
+
+<script>
+// ========== PWA CONFIGURATION ==========
+let deferredPrompt;
+const installPrompt = document.getElementById('installPrompt');
+
+// Detectar quando o PWA pode ser instalado
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installPrompt.style.display = 'flex';
+});
+
+// Função para instalar o app
+async function instalarApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+        showPWAStatus('✅ App instalado com sucesso!', 'success');
+    }
+    deferredPrompt = null;
+    installPrompt.style.display = 'none';
+}
+
+// Detectar quando foi instalado
+window.addEventListener('appinstalled', () => {
+    showPWAStatus('✅ App instalado!', 'success');
+    installPrompt.style.display = 'none';
+});
+
+// Mostrar status do PWA
+function showPWAStatus(message, type = 'info') {
+    const status = document.getElementById('pwaStatus');
+    status.textContent = message;
+    status.className = 'pwa-status show';
+    setTimeout(() => status.classList.remove('show'), 3000);
+}
+
+// ========== SERVICE WORKER REGISTRATION ==========
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', async () => {
+        try {
+            const registration = await navigator.serviceWorker.register('sw.js');
+            console.log('✅ Service Worker registrado:', registration);
+            showPWAStatus('✅ Modo offline ativado!', 'success');
+        } catch (error) {
+            console.log('❌ Erro ao registrar Service Worker:', error);
+        }
+    });
+}
+
+// ========== GOOGLE SHEETS CONFIGURATION ==========
+const GOOGLE_SHEETS_URL = 'YOUR_GOOGLE_SHEETS_WEB_APP_URL';
+const usarGoogleSheets = false; // Mude para true quando configurar
+
+// ========== DATA STORAGE ==========
+let escalas = [];
+let escalasPlantonistas = [];
+let mesAtualVizualizado = new Date();
+let visualizacaoAtual = 'mensal';
+let isSyncing = false;
+let syncInterval;
+
+// ========== LOCAL STORAGE FUNCTIONS ==========
+function salvarDadosLocal() {
+    try {
+        localStorage.setItem('escalas', JSON.stringify(escalas));
+        localStorage.setItem('escalasPlantonistas', JSON.stringify(escalasPlantonistas));
+        localStorage.setItem('lastUpdate', new Date().toISOString());
+        renderEscala();
+        renderPlantonistas();
+        atualizarVisualizacao();
+        calcularEstatisticas();
+        renderMiniCalendario();
+        renderProximosServicos();
+        showPWAStatus('💾 Dados salvos localmente', 'success');
+    } catch (e) {
+        console.error('Erro ao salvar:', e);
+        showPWAStatus('❌ Erro ao salvar dados', 'error');
+    }
+}
+
+function carregarDadosLocal() {
+    try {
+        const escalasSalvas = localStorage.getItem('escalas');
+        const plantonistasSalvos = localStorage.getItem('escalasPlantonistas');
+        
+        if (escalasSalvas) escalas = JSON.parse(escalasSalvas);
+        if (plantonistasSalvos) escalasPlantonistas = JSON.parse(plantonistasSalvos);
+        
+        renderEscala();
+        renderPlantonistas();
+        renderCalendario();
+        calcularEstatisticas();
+        renderMiniCalendario();
+        renderProximosServicos();
+        
+        const lastUpdate = localStorage.getItem('lastUpdate');
+        if (lastUpdate) {
+            const date = new Date(lastUpdate);
+            showPWAStatus(`📱 Dados carregados (${date.toLocaleString('pt-BR')})`, 'info');
+        }
+    } catch (e) {
+        console.error('Erro ao carregar:', e);
+    }
+}
+
+// ========== GOOGLE SHEETS SYNC ==========
+async function salvarNoSheets(dados, acao) {
+    if (!usarGoogleSheets) {
+        salvarDadosLocal();
+        return;
+    }
+    
+    try {
+        updateSyncStatus('Sincronizando...', 'syncing');
+        const response = await fetch(GOOGLE_SHEETS_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({acao, dados})
+        });
+        updateSyncStatus('Sincronizado', 'success');
+        salvarDadosLocal();
+    } catch (error) {
+        console.error('Erro ao sincronizar:', error);
+        updateSyncStatus('Erro na sincronização', 'error');
+        salvarDadosLocal();
+    }
+}
+
+async function carregarDadosDoSheets() {
+    if (!usarGoogleSheets || isSyncing) return;
+    
+    isSyncing = true;
+    updateSyncStatus('Sincronizando...', 'syncing');
+    
+    try {
+        const response = await fetch(GOOGLE_SHEETS_URL + '?acao=loadAll');
+        const dados = await response.json();
+        
+        if (dados.escalas) escalas = dados.escalas;
+        if (dados.escalasPlantonistas) escalasPlantonistas = dados.escalasPlantonistas;
+        
+        salvarDadosLocal();
+        updateSyncStatus('Sincronizado', 'success');
+    } catch (error) {
+        console.error('Erro ao carregar:', error);
+        updateSyncStatus('Offline', 'error');
+        carregarDadosLocal();
+    } finally {
+        isSyncing = false;
+    }
+}
+
+function updateSyncStatus(text, status) {
+    document.getElementById('syncStatus').textContent = text;
+    const indicator = document.getElementById('syncIndicator');
+    indicator.className = `sync-indicator ${status}`;
+}
+
+// ========== THEME TOGGLE ==========
+function toggleTheme() {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    showPWAStatus(isDark ? '🌙 Modo escuro ativado' : '☀️ Modo claro ativado', 'info');
+}
+
+// ========== CALENDAR FUNCTIONS ==========
+function renderCalendario() {
+    const grid = document.getElementById("calendarioMensal");
+    const ano = mesAtualVizualizado.getFullYear();
+    const mes = mesAtualVizualizado.getMonth();
+    
+    document.getElementById("mesAno").textContent = mesAtualVizualizado.toLocaleDateString('pt-BR', {month: 'long', year: 'numeric'});
+    
+    grid.innerHTML = "";
+    const diasSemana = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+    diasSemana.forEach(d => {
+        const header = document.createElement("div");
+        header.className = "dia-header";
+        header.textContent = d;
+        grid.appendChild(header);
+    });
+    
+    const primeiroDia = new Date(ano, mes, 1).getDay();
+    const ultimoDia = new Date(ano, mes + 1, 0).getDate();
+    const ultimoDiaMesAnterior = new Date(ano, mes, 0).getDate();
+    
+    for (let i = primeiroDia - 1; i >= 0; i--) {
+        const card = document.createElement("div");
+        card.className = "dia-card outro-mes";
+        card.innerHTML = `<div class="dia-numero">${ultimoDiaMesAnterior - i}</div>`;
+        grid.appendChild(card);
+    }
+    
+    for (let dia = 1; dia <= ultimoDia; dia++) {
+        const dataAtual = new Date(ano, mes, dia);
+        const dataStr = dataAtual.toISOString().split("T")[0];
+        const infoServico = obterInfoServico(dataStr);
+        
+        const card = document.createElement("div");
+        card.className = "dia-card";
+        
+        const hoje = new Date();
+        if (dataAtual.toDateString() === hoje.toDateString()) {
+            card.classList.add("hoje");
+        }
+        
+        let html = `<div class="dia-numero">${dia}</div>`;
+        
+        if (infoServico.temServico) {
+            const servicos = infoServico.descricao.split("\n").slice(1);
+            servicos.forEach(s => {
+                if (s.trim()) {
+                    html += `<div class="servico-badge ${infoServico.tipo}">${s.substring(0, 20)}${s.length > 20 ? '...' : ''}</div>`;
+                }
+            });
+        }
+        
+        card.innerHTML = html;
+        card.onclick = () => mostrarDetalhesdia(dataStr, infoServico);
+        grid.appendChild(card);
+    }
+    
+    const diasRestantes = 42 - (primeiroDia + ultimoDia);
+    for (let i = 1; i <= diasRestantes; i++) {
+        const card = document.createElement("div");
+        card.className = "dia-card outro-mes";
+        card.innerHTML = `<div class="dia-numero">${i}</div>`;
+        grid.appendChild(card);
+    }
+}
+
+function obterInfoServico(dataStr) {
+    let temServico = false;
+    let descricao = `Serviços em ${dataStr.split("-").reverse().join("/")}:\n`;
+    let tipo = "";
+    
+    escalasPlantonistas.forEach(e => {
+        if (e.datas && Array.isArray(e.datas)) {
+            const encontrado = e.datas.find(d => {
+                const data = typeof d === 'object' ? d.data : d;
+                return data === dataStr;
+            });
+            
+            if (encontrado) {
+                temServico = true;
+                tipo = e.tipoServico;
+                descricao += `${e.nome} - ${e.funcao} (${e.turno})\n`;
+            }
+        }
+    });
+    
+    escalas.forEach(e => {
+        if (e.data === dataStr) {
+            temServico = true;
+            tipo = e.tipoServico;
+            descricao += `${e.nome} - ${e.funcao} (${e.turno})\n`;
+        }
+    });
+    
+    return { temServico, descricao, tipo };
+}
+
+function mostrarDetalhesdia(dataStr, info) {
+    if (!info.temServico) {
+        alert(`📅 ${dataStr.split("-").reverse().join("/")}\n\nNenhum serviço agendado para este dia.`);
+        return;
+    }
+    alert(info.descricao);
+}
+
+function navegarMes(direcao) {
+    mesAtualVizualizado.setMonth(mesAtualVizualizado.getMonth() + direcao);
+    renderCalendario();
+}
+
+function renderMiniCalendario() {
+    const container = document.getElementById("miniCalendario");
+    const hoje = new Date();
+    const ano = hoje.getFullYear();
+    const mes = hoje.getMonth();
+    
+    container.innerHTML = "";
+    
+    const diasSemana = ["D", "S", "T", "Q", "Q", "S", "S"];
+    diasSemana.forEach(d => {
+        const header = document.createElement("div");
+        header.className = "mini-dia mini-header";
+        header.textContent = d;
+        container.appendChild(header);
+    });
+    
+    const primeiroDia = new Date(ano, mes, 1).getDay();
+    const ultimoDia = new Date(ano, mes + 1, 0).getDate();
+    
+    for (let i = 0; i < primeiroDia; i++) {
+        const div = document.createElement("div");
+        div.className = "mini-dia";
+        container.appendChild(div);
+    }
+    
+    for (let dia = 1; dia <= ultimoDia; dia++) {
+        const dataAtual = new Date(ano, mes, dia);
+        const dataStr = dataAtual.toISOString().split("T")[0];
+        const info = obterInfoServico(dataStr);
+        
+        const div = document.createElement("div");
+        div.className = "mini-dia";
+        div.textContent = dia;
+        
+        if (info.temServico) {
+            if (info.tipo === 'normal') div.classList.add('tem-servico');
+            else if (info.tipo === 'extra') div.classList.add('tem-extra');
+            else if (info.tipo === 'falta') div.classList.add('tem-falta');
+            else if (info.tipo === 'ferias') div.classList.add('tem-ferias');
+        }
+        
+        container.appendChild(div);
+    }
+}
+
+function renderProximosServicos() {
+    const container = document.getElementById("proximosServicos");
+    const hoje = new Date();
+    const proximosDias = [];
+    
+    for (let i = 0; i < 30; i++) {
+        const data = new Date(hoje);
+        data.setDate(data.getDate() + i);
+        const dataStr = data.toISOString().split("T")[0];
+        const info = obterInfoServico(dataStr);
+        
+        if (info.temServico) {
+            proximosDias.push({
+                data: dataStr,
+                info: info
+            });
+        }
+    }
+    
+    if (proximosDias.length === 0) {
+        container.innerHTML = '<p style="opacity:0.6;">Nenhum serviço agendado nos próximos 30 dias</p>';
+        return;
+    }
+    
+    let html = '';
+    proximosDias.slice(0, 5).forEach(item => {
+        const badge = item.info.tipo === 'normal' ? '🟢' : 
+                     item.info.tipo === 'extra' ? '🔵' : 
+                     item.info.tipo === 'falta' ? '🟠' : '🟣';
+        html += `<div style="padding:8px 0;border-bottom:1px solid var(--border-color);">
+            ${badge} ${item.data.split("-").reverse().join("/")}
+        </div>`;
+    });
+    
+    container.innerHTML = html;
+}
+
+function renderSemanal() {
+    const inicio = new Date(mesAtualVizualizado);
+    inicio.setDate(inicio.getDate() - inicio.getDay());
+    
+    const grid = document.getElementById("semanaGrid");
+    const diasSemana = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+    
+    grid.innerHTML = "";
+    
+    for (let i = 0; i < 7; i++) {
+        const data = new Date(inicio);
+        data.setDate(data.getDate() + i);
+        const dataStr = data.toISOString().split("T")[0];
+        const infoServico = obterInfoServico(dataStr);
+        
+        const card = document.createElement("div");
+        card.className = "dia-semana-card";
+        let html = `<h5>${diasSemana[i]}<br>${data.getDate()}/${data.getMonth()+1}</h5>`;
+        
+        if (infoServico.temServico) {
+            const servicos = infoServico.descricao.split("\n").slice(1);
+            servicos.forEach(s => {
+                if (s.trim()) {
+                    html += `<div class="servico-item servico-${infoServico.tipo}">${s}</div>`;
+                }
+            });
+        } else {
+            html += `<div style="text-align:center;padding:20px;opacity:0.5;">Folga</div>`;
+        }
+        
+        card.innerHTML = html;
+        grid.appendChild(card);
+    }
+}
+
+function navegarSemana(direcao) {
+    mesAtualVizualizado.setDate(mesAtualVizualizado.getDate() + (direcao * 7));
+    renderSemanal();
+}
+
+function buscarPeriodo() {
+    const dataInicio = document.getElementById("dataInicioBusca").value;
+    const dataFim = document.getElementById("dataFimBusca").value;
+    
+    if (!dataInicio && !dataFim) {
+        alert("Por favor, informe pelo menos uma data para buscar.");
+        return;
+    }
+    
+    if (dataInicio) {
+        const [ano, mes] = dataInicio.split("-");
+        mesAtualVizualizado = new Date(parseInt(ano), parseInt(mes) - 1, 1);
+        atualizarVisualizacao();
+    }
+}
+
+function voltarHoje() {
+    mesAtualVizualizado = new Date();
+    document.getElementById("dataInicioBusca").value = "";
+    document.getElementById("dataFimBusca").value = "";
+    mudarVisualizacao('mensal');
+}
+
+function mudarVisualizacao(tipo) {
+    visualizacaoAtual = tipo;
+    document.getElementById("btnMensal").classList.remove("active");
+    document.getElementById("btnSemanal").classList.remove("active");
+    document.getElementById("viewMensal").classList.add("oculto");
+    document.getElementById("viewSemanal").classList.add("oculto");
+    
+    if (tipo === 'mensal') {
+        document.getElementById("btnMensal").classList.add("active");
+        document.getElementById("viewMensal").classList.remove("oculto");
+        renderCalendario();
+    } else if (tipo === 'semanal') {
+        document.getElementById("btnSemanal").classList.add("active");
+        document.getElementById("viewSemanal").classList.remove("oculto");
+        renderSemanal();
+    }
+}
+
+function atualizarVisualizacao() {
+    if (visualizacaoAtual === 'mensal') renderCalendario();
+    else if (visualizacaoAtual === 'semanal') renderSemanal();
+}
+
+function calcularEstatisticas() {
+    let normais = 0, extras = 0, faltas = 0, dispensaMedica = 0, ferias = 0, avulsoCount = 0;
+    let datasNormais = new Set(), datasExtras = new Set(), datasFaltas = new Set();
+    let datasDispensa = new Set(), datasFerias = new Set(), datasAvulso = new Set();
+    
+    escalasPlantonistas.forEach(e => {
+        if (e.datas && Array.isArray(e.datas)) {
+            e.datas.forEach(d => {
+                const data = typeof d === 'object' ? d.data : d;
+                if (e.tipoServico === 'normal') {
+                    datasNormais.add(data);
+                } else if (e.tipoServico === 'extra') {
+                    datasExtras.add(data);
+                } else if (e.tipoServico === 'falta') {
+                    if (e.datas.length > 8) {
+                        datasDispensa.add(data);
+                    } else {
+                        datasFaltas.add(data);
+                    }
+                } else if (e.tipoServico === 'ferias') {
+                    datasFerias.add(data);
+                }
+            });
+        }
+    });
+    
+    escalas.forEach(e => {
+        avulsoCount++;
+        datasAvulso.add(e.data);
+        if (e.tipoServico === 'normal') datasNormais.add(e.data);
+        else if (e.tipoServico === 'extra') datasExtras.add(e.data);
+        else if (e.tipoServico === 'falta') datasFaltas.add(e.data);
+        else if (e.tipoServico === 'ferias') datasFerias.add(e.data);
+    });
+    
+    normais = datasNormais.size;
+    extras = datasExtras.size;
+    faltas = datasFaltas.size;
+    dispensaMedica = datasDispensa.size;
+    ferias = datasFerias.size;
+    const avulsoDias = datasAvulso.size;
+    
+    const diasTrabalhados = normais + extras + avulsoDias - faltas - dispensaMedica;
+    
+    let totalFolgas = 0;
+    let todasDatas = new Set([...datasNormais, ...datasExtras, ...datasFaltas, ...datasDispensa, ...datasFerias, ...datasAvulso]);
+    
+    if (todasDatas.size > 0) {
+        const datasArray = Array.from(todasDatas).sort();
+        const primeiraData = datasArray[0];
+        const ultimaData = datasArray[datasArray.length - 1];
+        const dataMinima = new Date(primeiraData + 'T00:00:00');
+        const dataMaxima = new Date(ultimaData + 'T00:00:00');
+        const diffTime = dataMaxima.getTime() - dataMinima.getTime();
+        const totalDiasPeriodo = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+        
+        totalFolgas = totalDiasPeriodo - diasTrabalhados - ferias;
+        if (totalFolgas < 0) totalFolgas = 0;
+    }
+    
+    document.getElementById("statNormais").textContent = normais;
+    document.getElementById("statExtras").textContent = extras;
+    document.getElementById("statFaltas").textContent = faltas;
+    document.getElementById("statDispensa").textContent = dispensaMedica;
+    document.getElementById("statFerias").textContent = ferias;
+    document.getElementById("statAvulso").textContent = avulsoCount;
+    document.getElementById("statFolgas").textContent = totalFolgas;
+    document.getElementById("statTotal").textContent = diasTrabalhados;
+}
+
+async function exportarPDF() {
+    try {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const elemento = document.querySelector('.card');
+        const canvas = await html2canvas(elemento, {scale: 2, backgroundColor: '#ffffff'});
+        const imgData = canvas.toDataURL('image/png');
+        const imgWidth = 190;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+        pdf.save('escala-servico.pdf');
+        showPWAStatus('📄 PDF exportado com sucesso!', 'success');
+    } catch (error) {
+        console.error('Erro ao exportar PDF:', error);
+        showPWAStatus('❌ Erro ao exportar PDF', 'error');
+    }
+}
+
+// ========== FORM HANDLERS ==========
+document.getElementById("formPlantonista").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    
+    const datasTexto = document.getElementById("datasPlantonista").value;
+    const datasArray = datasTexto.split(",").map(d => d.trim()).filter(d => d);
+    
+    const escala = {
+        nome: document.getElementById("nomePlantonista").value,
+        funcao: document.getElementById("funcaoPlantonista").value,
+        tipoServico: document.getElementById("tipoServicoPlantonista").value,
+        turno: document.getElementById("turnoPlantonista").value,
+        observacoes: document.getElementById("observacoesPlantonista").value,
+        datas: datasArray
+    };
+    
+    escalasPlantonistas.push(escala);
+    await salvarNoSheets(escala, 'saveEscalaPlantonista');
+    e.target.reset();
+    showPWAStatus('✅ Escala plantonista salva!', 'success');
+});
+
+document.getElementById("formEscala").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    
+    const escala = {
+        nome: document.getElementById("nome").value,
+        funcao: document.getElementById("funcao").value,
+        data: document.getElementById("data").value,
+        turno: document.getElementById("turno").value,
+        tipoServico: document.getElementById("tipoServicoAvulso").value,
+        motivo: document.getElementById("motivoAvulso").value
+    };
+    
+    escalas.push(escala);
+    await salvarNoSheets(escala, 'saveEscalaAvulsa');
+    e.target.reset();
+    showPWAStatus('✅ Escala avulsa salva!', 'success');
+});
+
+function renderEscala() {
+    const lista = document.getElementById("listaEscala");
+    lista.innerHTML = "";
+    
+    const escalasFiltradas = escalas.filter(filtrarEscalaAvulsa);
+    
+    escalasFiltradas.forEach((e, i) => {
+        const tipoIcon = e.tipoServico === 'normal' ? '🟢' : 
+                        e.tipoServico === 'extra' ? '🔵' : 
+                        e.tipoServico === 'falta' ? '🟠' : '🟣';
+        const indexOriginal = escalas.indexOf(e);
+        
+        lista.innerHTML += `
+            <tr>
+                <td>${e.nome}</td>
+                <td>${e.funcao}</td>
+                <td>${e.data.split("-").reverse().join("/")}</td>
+                <td>${e.turno}</td>
+                <td>${tipoIcon}</td>
+                <td>
+                    <button class="btn-edit" onclick="editarEscala(${indexOriginal})">✏️</button>
+                    <button class="btn-del" onclick="delEscala(${indexOriginal})">🗑️</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function renderPlantonistas() {
+    const lista = document.getElementById("listaPlantonistas");
+    lista.innerHTML = "";
+    
+    const plantonistasFiltrados = escalasPlantonistas.filter(filtrarEscalaPlantonista);
+    
+    plantonistasFiltrados.forEach((e, i) => {
+        const tipoIcon = e.tipoServico === 'normal' ? '🟢' : 
+                        e.tipoServico === 'extra' ? '🔵' : 
+                        e.tipoServico === 'falta' ? '🟠' : '🟣';
+        const indexOriginal = escalasPlantonistas.indexOf(e);
+        const qtdDatas = e.datas ? e.datas.length : 0;
+        
+        lista.innerHTML += `
+            <tr>
+                <td>${e.nome}</td>
+                <td>${e.funcao}</td>
+                <td>${tipoIcon}</td>
+                <td>${e.turno}</td>
+                <td>${qtdDatas}</td>
+                <td>
+                    <button class="btn-edit" onclick="editarPlantonista(${indexOriginal})">✏️</button>
+                    <button class="btn-del" onclick="delPlantonista(${indexOriginal})">🗑️</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function editarEscala(i) {
+    const e = escalas[i];
+    document.getElementById("formEscala").reset();
+    document.getElementById("formEscala").scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById("nome").value = e.nome;
+    document.getElementById("funcao").value = e.funcao;
+    document.getElementById("data").value = e.data;
+    document.getElementById("turno").value = e.turno;
+    document.getElementById("tipoServicoAvulso").value = e.tipoServico;
+    document.getElementById("motivoAvulso").value = e.motivo || "";
+    escalas.splice(i, 1);
+    salvarDadosLocal();
+}
+
+async function delEscala(i) {
+    if (!confirm("Deseja excluir esta escala?")) return;
+    escalas.splice(i, 1);
+    salvarDadosLocal();
+    showPWAStatus('🗑️ Escala excluída', 'info');
+}
+
+function editarPlantonista(i) {
+    const e = escalasPlantonistas[i];
+    document.getElementById("formPlantonista").reset();
+    document.getElementById("formPlantonista").scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById("nomePlantonista").value = e.nome;
+    document.getElementById("funcaoPlantonista").value = e.funcao;
+    document.getElementById("tipoServicoPlantonista").value = e.tipoServico;
+    document.getElementById("turnoPlantonista").value = e.turno;
+    document.getElementById("datasPlantonista").value = e.datas ? e.datas.join(", ") : "";
+    document.getElementById("observacoesPlantonista").value = e.observacoes || "";
+    escalasPlantonistas.splice(i, 1);
+    salvarDadosLocal();
+}
+
+async function delPlantonista(i) {
+    if (!confirm("Deseja excluir esta escala plantonista?")) return;
+    escalasPlantonistas.splice(i, 1);
+    salvarDadosLocal();
+    showPWAStatus('🗑️ Escala plantonista excluída', 'info');
+}
+
+// ========== FILTERS ==========
+function filtrarEscalaAvulsa(e) {
+    const nome = document.getElementById("filtroNomeAvulso").value.toLowerCase();
+    const funcao = document.getElementById("filtroFuncaoAvulso").value;
+    const tipo = document.getElementById("filtroTipoAvulso").value;
+    
+    if (nome && !e.nome.toLowerCase().includes(nome)) return false;
+    if (funcao && e.funcao !== funcao) return false;
+    if (tipo && e.tipoServico !== tipo) return false;
+    
+    return true;
+}
+
+function filtrarEscalaPlantonista(e) {
+    const nome = document.getElementById("filtroNomePlantonista").value.toLowerCase();
+    const funcao = document.getElementById("filtroFuncaoPlantonista").value;
+    const tipo = document.getElementById("filtroTipoPlantonista").value;
+    
+    if (nome && !e.nome.toLowerCase().includes(nome)) return false;
+    if (funcao && e.funcao !== funcao) return false;
+    if (tipo && e.tipoServico !== tipo) return false;
+    
+    return true;
+}
+
+function aplicarFiltros() {
+    renderEscala();
+    renderPlantonistas();
+}
+
+function limparFiltros() {
+    document.getElementById("filtroNomeAvulso").value = "";
+    document.getElementById("filtroFuncaoAvulso").value = "";
+    document.getElementById("filtroTipoAvulso").value = "";
+    document.getElementById("filtroNomePlantonista").value = "";
+    document.getElementById("filtroFuncaoPlantonista").value = "";
+    document.getElementById("filtroTipoPlantonista").value = "";
+    aplicarFiltros();
+    showPWAStatus('🔄 Filtros limpos', 'info');
+}
+
+// ========== INITIALIZATION ==========
+window.addEventListener('DOMContentLoaded', () => {
+    // Carregar tema salvo
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+    }
+    
+    // Carregar dados
+    if (usarGoogleSheets) {
+        carregarDadosDoSheets();
+        syncInterval = setInterval(() => {
+            if (!isSyncing) carregarDadosDoSheets();
+        }, 5000);
+    } else {
+        carregarDadosLocal();
+    }
+    
+    updateSyncStatus('Pronto', 'success');
+});
+
+window.addEventListener('beforeunload', () => {
+    if (syncInterval) clearInterval(syncInterval);
+});
+
+// ========== OFFLINE DETECTION ==========
+window.addEventListener('online', () => {
+    showPWAStatus('✅ Conexão restaurada', 'success');
+    if (usarGoogleSheets) carregarDadosDoSheets();
+});
+
+window.addEventListener('offline', () => {
+    showPWAStatus('📵 Modo offline ativado', 'info');
+});
+</script>
+</body>
+</html>
